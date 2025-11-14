@@ -66,11 +66,11 @@ bool rcldotnet_params_copy_yaml_array_to_parameter_array(
   return true;
 }
 
-// function based of rosidl_runtime_c__String__Sequence__init but modified to
-// initialize elements from rcultis_string_array_t directly using
-// rosidl_runtime_c__String__Sequence__init and then assigning each element in a
-// loop afterwards would need additional memory allocation and deallocation (not
-// that it maters that much here)
+// Function based of rosidl_runtime_c__String__Sequence__init but modified to
+// assign the elements from rcutils_string_array_t directly using
+// rosidl_runtime_c__String__assign.
+// This avoids additional memory allocations for the empty strings that
+// rosidl_runtime_c__String__Sequence__init would allocate.
 bool rcldotnet_params_copy_yaml_string_array_to_parameter_string_array(
   rosidl_runtime_c__String__Sequence *dest,
   rcutils_string_array_t *src)
@@ -93,7 +93,7 @@ bool rcldotnet_params_copy_yaml_string_array_to_parameter_string_array(
     if (!data) {
       return false;
     }
-    // initialize all sequence elements
+    // assign all sequence elements
     for (size_t i = 0; i < size; ++i) {
       if (!rosidl_runtime_c__String__assign(&(data[i]), src->data[i])) {
         /* free currently allocated and return false */
