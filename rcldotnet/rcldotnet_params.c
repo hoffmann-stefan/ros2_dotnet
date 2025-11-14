@@ -23,12 +23,18 @@
 
 #include "rcldotnet_params.h"
 
-typedef struct rcl_void_array_s {
+// Thsi is a void variant for those rcl types in order to reuse
+// rcldotnet_params_copy_yaml_array_to_parameter_array for those types.
+// - rcl_bool_array_t
+// - rcl_int64_array_t
+// - rcl_double_array_t
+// - rcl_byte_array_t
+typedef struct rcldotnet_void_array_s {
   /// Array with values
   void *values;
   /// Number of values in the array
   size_t size;
-} rcl_void_array_t;
+} rcldotnet_void_array_t;
 
 ROSIDL_RUNTIME_C__PRIMITIVE_SEQUENCE(void, void)
 
@@ -39,7 +45,7 @@ void native_rcl_destroy_rcl_params(void *rcl_params) {
 // function based of rosidl_runtime_c__ ## STRUCT_NAME ## __Sequence__copy
 bool rcldotnet_params_copy_yaml_array_to_parameter_array(
   rosidl_runtime_c__void__Sequence *dest,
-  const rcl_void_array_t *src,
+  const rcldotnet_void_array_t *src,
   size_t element_size)
 {
   if (!src || !dest) {
@@ -145,22 +151,22 @@ bool rcldotnet_params_try_get_parameter_from_node_params(const rcl_node_params_t
     case rcl_interfaces__msg__ParameterType__PARAMETER_BYTE_ARRAY:
       // Byte array parameter loading from YAML not implemented in RCL.
       //if (rcl_param_value->byte_array_value == NULL) return true;
-      //ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->byte_array_value, (rcl_void_array_t *)rcl_param_value->byte_array_value, sizeof(char));
+      //ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->byte_array_value, (rcldotnet_void_array_t *)rcl_param_value->byte_array_value, sizeof(char));
       //if (!ret) return false;
     break;
     case rcl_interfaces__msg__ParameterType__PARAMETER_BOOL_ARRAY:
       if (rcl_param_value->bool_array_value == NULL) return true;
-      ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->bool_array_value, (rcl_void_array_t *)rcl_param_value->bool_array_value, sizeof(bool));
+      ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->bool_array_value, (rcldotnet_void_array_t *)rcl_param_value->bool_array_value, sizeof(bool));
       if (!ret) return false;
     break;
     case rcl_interfaces__msg__ParameterType__PARAMETER_INTEGER_ARRAY:
       if (rcl_param_value->integer_array_value == NULL) return true;
-      ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->integer_array_value, (rcl_void_array_t *)rcl_param_value->integer_array_value, sizeof(int64_t));
+      ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->integer_array_value, (rcldotnet_void_array_t *)rcl_param_value->integer_array_value, sizeof(int64_t));
       if (!ret) return false;
     break;
     case rcl_interfaces__msg__ParameterType__PARAMETER_DOUBLE_ARRAY:
       if (rcl_param_value->double_array_value == NULL) return true;
-      ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->double_array_value, (rcl_void_array_t *)rcl_param_value->double_array_value, sizeof(double));
+      ret = rcldotnet_params_copy_yaml_array_to_parameter_array((rosidl_runtime_c__void__Sequence *)&param_value->double_array_value, (rcldotnet_void_array_t *)rcl_param_value->double_array_value, sizeof(double));
       if (!ret) return false;
     break;
     case rcl_interfaces__msg__ParameterType__PARAMETER_STRING_ARRAY:
