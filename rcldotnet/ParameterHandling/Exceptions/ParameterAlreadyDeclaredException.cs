@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
+using System;
+
 namespace ROS2.ParameterHandling.Exceptions
 {
-    public class ParameterAlreadyDeclaredException : ParameterException
+    public class ParameterAlreadyDeclaredException : InvalidOperationException
     {
         public ParameterAlreadyDeclaredException(string name)
             : base($"Parameter with name \"{name}\" has already been declared!")

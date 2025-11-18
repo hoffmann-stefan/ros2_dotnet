@@ -17,7 +17,7 @@ using System;
 
 namespace ROS2.ParameterHandling.Exceptions
 {
-    public class InvalidParameterTypeException : ParameterException
+    public class InvalidParameterTypeException : ArgumentException
     {
         public InvalidParameterTypeException(byte typeCode) : base($"TypeCode: \"{typeCode}\" is not a valid parameter type!")
         {

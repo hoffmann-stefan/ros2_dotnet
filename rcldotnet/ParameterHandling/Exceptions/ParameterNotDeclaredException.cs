@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
+using System;
+
 namespace ROS2.ParameterHandling.Exceptions
 {
-    public class ParameterNotDeclaredException : ParameterException
+    public class ParameterNotDeclaredException : InvalidOperationException
     {
         public ParameterNotDeclaredException(string name) : base($"Parameter with name \"{name}\" was not declared!")
         {

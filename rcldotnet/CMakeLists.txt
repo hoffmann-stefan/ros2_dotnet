@@ -75,7 +75,6 @@ set(CS_SOURCES
   ParameterHandling/SafeRclParamsHandle.cs
   ParameterHandling/Exceptions/InvalidParameterTypeException.cs
   ParameterHandling/Exceptions/ParameterAlreadyDeclaredException.cs
-  ParameterHandling/Exceptions/ParameterException.cs
   ParameterHandling/Exceptions/ParameterImmutableException.cs
   ParameterHandling/Exceptions/ParameterNotDeclaredException.cs
 )

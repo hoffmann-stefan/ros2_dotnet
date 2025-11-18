@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
+using System;
+
 namespace ROS2.ParameterHandling.Exceptions
 {
-    public class ParameterImmutableException : ParameterException
+    public class ParameterImmutableException : InvalidOperationException
     {
         public ParameterImmutableException(string name) : base($"Parameter \"{name}\" was declared as read-only!")
         {
