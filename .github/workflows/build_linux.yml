@@ -44,6 +44,11 @@ jobs:
     continue-on-error: ${{ matrix.ros_distribution == 'rolling' }}
     env:
       RCLDOTNET_TEST_TARGET_FRAMEWORK: ${{ matrix.test_target_framework }}
+      # The runner image ships PowerShell and ros-dev-tools installs colcon-powershell.
+      # colcon then sets up package environments via .ps1 scripts, but ament packages
+      # only provide .sh/.dsv hooks on Linux, so AMENT_PREFIX_PATH misses workspace
+      # packages and rosidl_generator_dotnet is silently skipped.
+      COLCON_EXTENSION_BLOCKLIST: colcon_core.shell.powershell
 
     steps:
     - name: Checkout source
