@@ -78,27 +78,33 @@ jobs:
     # TEMP: diagnose why rosidl_generator_dotnet is not used for interface packages
     - name: Diagnose dotnet generator
       continue-on-error: true
+      shell: bash {0}  # no -e: keep going and print everything
       run: |
         source /opt/ros/${{ matrix.ros_distribution }}/setup.bash
         cd ~/ros2_dotnet_ws
         echo "== whoami: $(whoami)  HOME=$HOME"
-        echo "== env"; env | sort | grep -E '^(AMENT|CMAKE|COLCON|PYTHON|DOTNET|ROS|NUGET|MSBUILD)' || true
-        echo "== ~/.colcon"; ls -la ~/.colcon 2>/dev/null && cat ~/.colcon/*.yaml 2>/dev/null || true
+        echo "== env"; env | sort | grep -E '^(AMENT|CMAKE|COLCON|PYTHON|DOTNET|ROS|NUGET|MSBUILD)'
+        echo "== ~/.colcon"; ls -la ~/.colcon 2>/dev/null; cat ~/.colcon/*.yaml 2>/dev/null
+        echo "== colcon packages"; dpkg-query -W -f='${Package} ${Version}\n' 'python3-colcon-*'
         colcon build --packages-up-to builtin_interfaces --event-handlers console_direct+ \
-          --cmake-args --debug-find-pkg=rosidl_generator_dotnet > diag.log 2>&1 || true
-        echo "== generator in build prefix of builtin_interfaces?"
-        grep -n rosidl_generator_dotnet build/builtin_interfaces/colcon_command_prefix_build.sh || echo "NOT IN PREFIX"
-        echo "== env as seen by builtin_interfaces build"
-        ( source build/builtin_interfaces/colcon_command_prefix_build.sh && \
-          echo "AMENT_PREFIX_PATH=$AMENT_PREFIX_PATH" && echo "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH" && \
-          for p in ${AMENT_PREFIX_PATH//:/ }; do ls "$p/share/ament_index/resource_index/rosidl_generator_packages" 2>/dev/null | sed "s|^|  $p: |"; done )
+          --cmake-args --debug-find-pkg=rosidl_generator_dotnet > diag.log 2>&1
+        echo "== colcon exit code: $?"
+        echo "== tail of colcon output"; tail -40 diag.log
+        echo "== colcon files in build/builtin_interfaces"; ls -la build/builtin_interfaces | grep -i colcon
+        echo "== rosidl_generator_dotnet in colcon env files?"
+        grep -l rosidl_generator_dotnet build/builtin_interfaces/colcon_* 2>/dev/null || echo "NOT FOUND in colcon env files"
+        echo "== AMENT_PREFIX_PATH / CMAKE_PREFIX_PATH seen by builtin_interfaces"
+        grep -h -E '^(AMENT_PREFIX_PATH|CMAKE_PREFIX_PATH)=' build/builtin_interfaces/colcon_command_prefix_build.sh.env 2>/dev/null | tr ':' '\n'
+        echo "== CMakeCache: generator package dirs"
+        grep -E '^rosidl_generator_[a-z_]+_DIR' build/builtin_interfaces/CMakeCache.txt
         echo "== rosidl_generator_dotnet install"
         ls -R install/rosidl_generator_dotnet/share/rosidl_generator_dotnet/cmake install/rosidl_generator_dotnet/share/ament_index/resource_index 2>&1 | head -40
         echo "== cmake output (generator / .NET)"
-        grep -n -i -E 'rosidl_generator_dotnet|dotnet|Found .NET|CMake (Error|Warning)' diag.log | head -100
+        grep -n -i -E 'rosidl_generator_dotnet|dotnet|Found .NET|CMake (Error|Warning)' diag.log | head -150
         echo "== builtin_interfaces generator targets"
         grep -o -E 'Built target builtin_interfaces__[a-z_]+' diag.log | sort -u
         rm -rf build install log diag.log
+        exit 0
 
     - name: Build ros2_dotnet source
       run: |
