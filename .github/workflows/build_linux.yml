@@ -1,7 +1,9 @@
 name: Build (Linux)
 on:
+  # TEMP: also run on debug branches in forks, allow manual runs
+  workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, 'ci-debug/**' ]
   pull_request:
     branches: [ main ]
 
