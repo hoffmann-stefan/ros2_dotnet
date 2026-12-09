@@ -103,6 +103,14 @@ jobs:
         grep -n -i -E 'rosidl_generator_dotnet|dotnet|Found .NET|CMake (Error|Warning)' diag.log | head -150
         echo "== builtin_interfaces generator targets"
         grep -o -E 'Built target builtin_interfaces__[a-z_]+' diag.log | sort -u
+        echo "== colcon shell selection (logger_all.log)"
+        grep -i -E "shell|skip" log/latest_build/logger_all.log | grep -v -i "Installing" | head -60
+        echo "== package.sh / package.ps1 / package.dsv of dependencies"
+        for d in install/*/; do n=$(basename "$d"); echo "$n: $(ls "$d/share/$n" 2>/dev/null | grep -E '^package\.' | tr '\n' ' ')"; done
+        echo "== AMENT_PREFIX_PATH in ps1 env"
+        grep -a -h -i "AMENT_PREFIX_PATH" build/builtin_interfaces/colcon_command_prefix_build.ps1.env | tr ':' '\n' | head -30
+        echo "== colcon_command_prefix_build.ps1"
+        cat build/builtin_interfaces/colcon_command_prefix_build.ps1
         rm -rf build install log diag.log
         exit 0
 
