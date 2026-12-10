@@ -89,30 +89,23 @@ jobs:
       run: |
         sudo apt-get install -y gdb > /dev/null
         source ~/ros2_dotnet_ws/install/setup.bash
-        echo "RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-<unset>}"
-        dpkg -l | grep -E 'ros-rolling-(rmw|rcl|rcl-yaml-param-parser|fastdds|rmw-zenoh)' | awk '{print $2, $3}'
-        app=$(find ~/ros2_dotnet_ws/build/rcldotnet -name test_parameter_overrides_app.dll | head -1)
-        echo "app: $app"
-        printf '/**:\n  ros__parameters:\n    integer_param: 1000\n    string_param: global\n/parameter_override_test_node:\n  ros__parameters:\n    integer_param: 2000\n' > /tmp/p.yaml
-        run_loops() {
-          for args in "" "-p integer_param:=5" "--params-file /tmp/p.yaml"; do
-            codes=""
-            for i in $(seq 20); do dotnet "$app" --ros-args $args > /dev/null 2>&1; codes="$codes $?"; done
-            echo "exit codes for '--ros-args $args':$codes"
-          done
-        }
-        echo "== without other ROS nodes"
-        run_loops
-        echo "== with talker/listener running (DDS discovery traffic)"
-        ros2 run demo_nodes_cpp talker > /dev/null 2>&1 &
-        ros2 run demo_nodes_cpp listener > /dev/null 2>&1 &
-        sleep 3
-        run_loops
-        echo "== with talker/listener, ROS_DOMAIN_ID=42 for the app"
-        ROS_DOMAIN_ID=42 run_loops
-        gdb -batch -ex 'handle SIGUSR1 SIGPIPE nostop noprint' -ex run -ex 'thread apply all bt' \
-          --args dotnet "$app" --ros-args --params-file /tmp/p.yaml 2>&1 | tail -150
-        kill %1 %2 || true
+        # Write core dumps of crashing processes to /tmp
+        sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
+        ulimit -c unlimited
+        echo "== app copies:"
+        find ~/ros2_dotnet_ws/build/rcldotnet -name 'test_parameter_overrides_app.dll' -printf '%TY-%Tm-%Td %TT %p\n'
+        cd ~/ros2_dotnet_ws/build/rcldotnet/test_messages
+        for filter in TestNodeSpecificOverrideTakesPrecedence TestParameterOverrides; do
+          echo "== dotnet test --filter $filter"
+          dotnet test test_messages_dotnetcore.csproj --no-build --filter "FullyQualifiedName~$filter" 2>&1 | grep -E "Passed!|Failed!|exit code|\[FAIL\]" || true
+        done
+        echo "== core dumps:"
+        ls -la /tmp/core.* || true
+        for core in $(ls /tmp/core.* 2>/dev/null | head -2); do
+          echo "== backtrace of $core"
+          gdb -batch -ex 'info sharedlibrary' -ex 'thread apply all bt 30' "$(command -v dotnet)" "$core" 2>&1 \
+            | grep -v -E '^\s*$|^warning: (Could not|Unable)' | tail -250
+        done
 
   # Foxy is EOL: the ubuntu-20.04 runners are gone and setup-ros no longer
   # supports it. For now build it best effort in the official ROS docker image.
