@@ -1,7 +1,9 @@
 name: Build (Linux)
 on:
+  workflow_dispatch:
   push:
-    branches: [ main ]
+    # TEMP: also run on ci-debug branches while fixing CI
+    branches: [ main, 'ci-debug/**' ]
   pull_request:
     branches: [ main ]
 
