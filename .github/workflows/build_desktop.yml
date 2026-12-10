@@ -24,6 +24,13 @@ jobs:
     steps:
     - name: Checkout source
       uses: actions/checkout@v7
+    # setup-ros uses Python 3.8 on Windows (as targeted by REP 2000) and pins
+    # setuptools<60, which doesn't work with newer Python versions. The runner
+    # image no longer ships Python 3.8, so install it.
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.8'
     - name: Setup ROS2
       uses: ros-tooling/setup-ros@v0.7
       with:
