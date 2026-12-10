@@ -28,6 +28,7 @@ jobs:
     # setuptools<60, which doesn't work with newer Python versions. The runner
     # image no longer ships Python 3.8, so install it.
     - name: Setup Python
+      id: python
       uses: actions/setup-python@v6
       with:
         python-version: '3.8'
@@ -40,4 +41,6 @@ jobs:
         package-name: rcldotnet_examples
         target-ros2-distro: ${{ matrix.ros_distribution }}
         vcs-repo-file-url: ${{ github.workspace }}/.github/workflows/ci_${{ matrix.ros_distribution }}.repos
-        extra-cmake-args: -DCMAKE_SYSTEM_VERSION=10.0.19041.0 -Wno-dev
+        # CMake would otherwise pick the newest Python from the runner image,
+        # which lacks the ROS Python packages installed by setup-ros.
+        extra-cmake-args: -DCMAKE_SYSTEM_VERSION=10.0.19041.0 -Wno-dev -DPython3_EXECUTABLE=${{ steps.python.outputs.python-path }}
