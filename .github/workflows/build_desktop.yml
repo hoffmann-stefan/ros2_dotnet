@@ -35,6 +35,19 @@ jobs:
       uses: ros-tooling/setup-ros@v0.7
       with:
         required-ros-distributions: ${{ matrix.ros_distribution }}
+    # In humble rcl exports rcl_logging_spdlog, which exports spdlog, so every
+    # package using rcl calls find_package(spdlog). The humble Windows binary
+    # release doesn't ship spdlog and setup-ros doesn't install it. Nothing
+    # here uses spdlog directly and no exported target references it, so an
+    # empty package config is enough.
+    - name: Provide spdlog package config stub (humble)
+      if: matrix.ros_distribution == 'humble'
+      shell: pwsh
+      run: |
+        $dir = Join-Path $env:RUNNER_TEMP "spdlog_stub"
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        Set-Content -Path (Join-Path $dir "spdlogConfig.cmake") -Value "# empty stub, see build_desktop.yml"
+        "CMAKE_PREFIX_PATH=$dir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
     - uses: ros-tooling/action-ros-ci@v0.4
       with:
         package-name: rcldotnet_examples
