@@ -135,10 +135,10 @@ jobs:
       run: |
         mkdir -p ~/ros2_dotnet_ws/src
         cd ~/ros2_dotnet_ws
-        cp ${{github.workspace}}/ros2_dotnet_foxy.repos .
+        cp "$GITHUB_WORKSPACE"/ros2_dotnet_foxy.repos .
         vcs import src < ros2_dotnet_foxy.repos
         rm -rf src/ros2_dotnet/ros2_dotnet
-        cp -r ${{github.workspace}} src/ros2_dotnet/ros2_dotnet
+        cp -r "$GITHUB_WORKSPACE" src/ros2_dotnet/ros2_dotnet
         vcs branch
 
     - name: Build ros2_dotnet source
