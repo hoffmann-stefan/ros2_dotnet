@@ -83,35 +83,14 @@ jobs:
         cd ~/ros2_dotnet_ws
         colcon test --event-handlers console_cohesion+ --return-code-on-test-failure --packages-select rcldotnet
 
-    # TEMP: debug segfault of test_parameter_overrides_app on rolling
-    - name: Debug parameter override app crash
+    # TEMP: check that the parameter override test app no longer crashes
+    - name: Repeat rcldotnet tests
       if: always() && matrix.ros_distribution == 'rolling'
       run: |
-        sudo apt-get install -y gdb > /dev/null
         source ~/ros2_dotnet_ws/install/setup.bash
-        # Write core dumps of crashing processes to /tmp
-        sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
-        ulimit -c unlimited
-        echo "== app copies:"
-        find ~/ros2_dotnet_ws/build/rcldotnet -name 'test_parameter_overrides_app.dll' -printf '%TY-%Tm-%Td %TT %p\n'
         cd ~/ros2_dotnet_ws/build/rcldotnet/test_messages
-        run_tests() {
-          for i in 1 2 3; do
-            dotnet test test_messages_dotnetcore.csproj --no-build 2>&1 | grep -E "Passed!|Failed!|exit code [0-9]+|\[FAIL\]" || true
-          done
-        }
-        echo "== full test run (default transports, with core dumps)"
-        run_tests
-        echo "== full test run with FASTDDS_BUILTIN_TRANSPORTS=UDPv4 (no shared memory)"
-        FASTDDS_BUILTIN_TRANSPORTS=UDPv4 run_tests
-        echo "== full test run with ROS_AUTOMATIC_DISCOVERY_RANGE=OFF"
-        ROS_AUTOMATIC_DISCOVERY_RANGE=OFF run_tests
-        echo "== core dumps:"
-        ls -la /tmp/core.* || true
-        for core in $(ls /tmp/core.* 2>/dev/null | head -2); do
-          echo "== backtrace of $core"
-          gdb -batch -ex 'info sharedlibrary' -ex 'thread apply all bt 30' "$(command -v dotnet)" "$core" 2>&1 \
-            | grep -v -E '^\s*$|^warning: (Could not|Unable)' | tail -250
+        for i in 1 2 3 4 5; do
+          dotnet test test_messages_dotnetcore.csproj --no-build 2>&1 | grep -E "Passed!|Failed!|exit code [0-9]+|\[FAIL\]" || true
         done
 
   # Foxy is EOL: the ubuntu-20.04 runners are gone and setup-ros no longer
