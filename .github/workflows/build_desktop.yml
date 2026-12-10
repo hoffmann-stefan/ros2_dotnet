@@ -7,20 +7,27 @@ on:
 
 jobs:
   build-desktop:
-    runs-on: windows-2019
+    strategy:
+      fail-fast: false
+      matrix:
+        ros_distribution:
+          - humble
+    # windows-2019 (Visual Studio 2019) is gone, so only windows-2022 or newer
+    # is available, see https://github.com/ros-tooling/action-ros-ci
+    runs-on: windows-2022
     env:
-      VisualStudioVersion: '16.0'
+      VisualStudioVersion: '17.0'
 
     steps:
     - name: Checkout source
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7
     - name: Setup ROS2
-      uses: ros-tooling/setup-ros@v0.6
+      uses: ros-tooling/setup-ros@v0.7
       with:
-        required-ros-distributions: foxy
-    - uses: ros-tooling/action-ros-ci@v0.3
+        required-ros-distributions: ${{ matrix.ros_distribution }}
+    - uses: ros-tooling/action-ros-ci@v0.4
       with:
         package-name: rcldotnet_examples
-        target-ros2-distro: foxy
-        vcs-repo-file-url: ${{github.workspace}}/.github/workflows/ci.repos
+        target-ros2-distro: ${{ matrix.ros_distribution }}
+        vcs-repo-file-url: ${{ github.workspace }}/.github/workflows/ci_${{ matrix.ros_distribution }}.repos
         extra-cmake-args: -DCMAKE_SYSTEM_VERSION=10.0.19041.0 -Wno-dev
