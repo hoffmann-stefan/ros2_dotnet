@@ -43,4 +43,7 @@ jobs:
         vcs-repo-file-url: ${{ github.workspace }}/.github/workflows/ci_${{ matrix.ros_distribution }}.repos
         # CMake would otherwise pick the newest Python from the runner image,
         # which lacks the ROS Python packages installed by setup-ros.
-        extra-cmake-args: -DCMAKE_SYSTEM_VERSION=10.0.19041.0 -Wno-dev -DPython3_EXECUTABLE=${{ steps.python.outputs.python-path }}
+        # BUILD_TESTING=OFF: The custom command of dotnet_cmake_module for test
+        # projects with NuGet references (xunit) breaks cmd.exe quoting
+        # ("< was unexpected at this time."). The tests run on Linux only.
+        extra-cmake-args: -DCMAKE_SYSTEM_VERSION=10.0.19041.0 -Wno-dev -DPython3_EXECUTABLE=${{ steps.python.outputs.python-path }} -DBUILD_TESTING=OFF
