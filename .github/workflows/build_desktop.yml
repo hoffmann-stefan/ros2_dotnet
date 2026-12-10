@@ -53,9 +53,12 @@ jobs:
         package-name: rcldotnet_examples
         target-ros2-distro: ${{ matrix.ros_distribution }}
         vcs-repo-file-url: ${{ github.workspace }}/.github/workflows/ci_${{ matrix.ros_distribution }}.repos
-        # Use colcon-defaults instead of extra-cmake-args: action-ros-ci passes
-        # extra-cmake-args as a single argument, so only the first -D option
-        # would work.
+        # Use colcon-defaults instead of extra-cmake-args: on Windows,
+        # action-ros-ci runs colcon without a shell and passes extra-cmake-args
+        # as a single argument, so all flags end up in the value of the first
+        # one. See
+        # https://github.com/ros-tooling/action-ros-ci/blob/62d0b31/src/action-ros-ci.ts#L388-L391
+        # https://github.com/ros-tooling/action-ros-ci/blob/62d0b31/src/action-ros-ci.ts#L83-L129
         # Python3_FIND_STRATEGY=LOCATION: use the Python from setup-python
         # (Python3_ROOT_DIR) instead of the newest Python of the runner image,
         # which lacks the ROS Python packages installed by setup-ros.
