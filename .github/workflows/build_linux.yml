@@ -95,10 +95,17 @@ jobs:
         echo "== app copies:"
         find ~/ros2_dotnet_ws/build/rcldotnet -name 'test_parameter_overrides_app.dll' -printf '%TY-%Tm-%Td %TT %p\n'
         cd ~/ros2_dotnet_ws/build/rcldotnet/test_messages
-        for filter in TestNodeSpecificOverrideTakesPrecedence TestParameterOverrides; do
-          echo "== dotnet test --filter $filter"
-          dotnet test test_messages_dotnetcore.csproj --no-build --filter "FullyQualifiedName~$filter" 2>&1 | grep -E "Passed!|Failed!|exit code|\[FAIL\]" || true
-        done
+        run_tests() {
+          for i in 1 2 3; do
+            dotnet test test_messages_dotnetcore.csproj --no-build 2>&1 | grep -E "Passed!|Failed!|exit code [0-9]+|\[FAIL\]" || true
+          done
+        }
+        echo "== full test run (default transports, with core dumps)"
+        run_tests
+        echo "== full test run with FASTDDS_BUILTIN_TRANSPORTS=UDPv4 (no shared memory)"
+        FASTDDS_BUILTIN_TRANSPORTS=UDPv4 run_tests
+        echo "== full test run with ROS_AUTOMATIC_DISCOVERY_RANGE=OFF"
+        ROS_AUTOMATIC_DISCOVERY_RANGE=OFF run_tests
         echo "== core dumps:"
         ls -la /tmp/core.* || true
         for core in $(ls /tmp/core.* 2>/dev/null | head -2); do
