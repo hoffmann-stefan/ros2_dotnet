@@ -111,6 +111,13 @@ namespace RCLdotnetTests
                 RedirectStandardError = true,
             };
 
+            // Run the app in its own ROS domain. The app exits without shutting
+            // down rcl, so the DDS receive threads are still running during
+            // process exit. Discovery traffic from the nodes of the tests
+            // running in parallel in this process can then crash the app
+            // (SIGSEGV in a Fast DDS receive thread, seen on rolling).
+            startInfo.Environment["ROS_DOMAIN_ID"] = GetAppDomainId().ToString();
+
             startInfo.ArgumentList.Add(FindApp());
             startInfo.ArgumentList.Add("--ros-args");
             foreach (string arg in rosArgs)
@@ -142,6 +149,14 @@ namespace RCLdotnetTests
 
                 return result;
             }
+        }
+
+        // A domain ID different from the one of this test process. Valid IDs
+        // for all RMW implementations on all platforms are 0 to 101.
+        private static int GetAppDomainId()
+        {
+            int testDomainId = int.TryParse(Environment.GetEnvironmentVariable("ROS_DOMAIN_ID"), out int id) ? id : 0;
+            return (testDomainId + 1) % 102;
         }
 
         private static string FindApp()
