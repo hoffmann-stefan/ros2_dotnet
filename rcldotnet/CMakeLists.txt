@@ -178,6 +178,7 @@ if(BUILD_TESTING)
     test/test_actions.cs
     test/test_guard_conditions.cs
     test/test_messages.cs
+    test/test_process_exit.cs
     test/test_services.cs
     INCLUDE_DLLS
     ${_assemblies_dep_dlls}
@@ -190,6 +191,20 @@ if(BUILD_TESTING)
   add_dependencies(test_messages ${PROJECT_NAME}_assemblies ${_target_name})
 
   install_dotnet(test_messages DESTINATION lib/${PROJECT_NAME}/dotnet )
+
+  # TEMP: helper program for test/test_process_exit.cs
+  set(_csharp_target_framework_backup ${CSHARP_TARGET_FRAMEWORK})
+  set(CSHARP_TARGET_FRAMEWORK ${RCLDOTNET_TEST_TARGET_FRAMEWORK})
+  add_dotnet_executable(test_exit_crash_app
+    SOURCES
+    ${CS_SOURCES}
+    test/exit_crash_app/Program.cs
+    INCLUDE_DLLS
+    ${_assemblies_dep_dlls}
+    ${_test_assemblies_dep_dlls}
+  )
+  set(CSHARP_TARGET_FRAMEWORK ${_csharp_target_framework_backup})
+  add_dependencies(test_exit_crash_app ${PROJECT_NAME}_assemblies)
 
 endif()
 
