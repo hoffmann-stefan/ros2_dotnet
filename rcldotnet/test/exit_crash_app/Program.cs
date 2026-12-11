@@ -9,6 +9,8 @@
 // - node:   Init() and one node
 // - entities: node with publisher, subscription and service (similar to the
 //           parameter services and parameter event publisher of PR #141)
+// - entities-cleanup: like entities, but destroys all entities and the node
+//           and calls RCLdotnet.Shutdown() before returning from Main
 
 using System;
 using ROS2;
@@ -23,16 +25,29 @@ namespace RCLdotnetTests.ExitCrashApp
 
             RCLdotnet.Init();
 
-            if (mode == "node" || mode == "entities")
+            bool withEntities = mode == "entities" || mode == "entities-cleanup";
+            if (mode == "node" || withEntities)
             {
                 Node node = RCLdotnet.CreateNode("exit_crash_test_node");
 
-                if (mode == "entities")
+                if (withEntities)
                 {
-                    node.CreatePublisher<std_msgs.msg.String>("exit_crash_topic");
-                    node.CreateSubscription<std_msgs.msg.String>("exit_crash_topic", msg => { });
-                    node.CreateService<test_msgs.srv.BasicTypes, test_msgs.srv.BasicTypes_Request, test_msgs.srv.BasicTypes_Response>(
+                    var publisher = node.CreatePublisher<std_msgs.msg.String>("exit_crash_topic");
+                    var subscription = node.CreateSubscription<std_msgs.msg.String>("exit_crash_topic", msg => { });
+                    var service = node.CreateService<test_msgs.srv.BasicTypes, test_msgs.srv.BasicTypes_Request, test_msgs.srv.BasicTypes_Response>(
                         "exit_crash_service", (request, response) => { });
+
+                    if (mode == "entities-cleanup")
+                    {
+                        // There is no public API for this yet, use the
+                        // internal handles (the app compiles the rcldotnet
+                        // sources in).
+                        service.Handle.Dispose();
+                        subscription.Handle.Dispose();
+                        publisher.Handle.Dispose();
+                        node.Handle.Dispose();
+                        RCLdotnet.Shutdown();
+                    }
                 }
             }
 

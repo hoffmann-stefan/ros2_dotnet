@@ -14,7 +14,7 @@ namespace RCLdotnetTests
     public sealed class TestProcessExit
     {
         private const string AppName = "test_exit_crash_app";
-        private const int Runs = 10;
+        private const int Runs = 30;
 
         [Fact]
         public void TestExitAfterInit() => RunAppRepeatedly("init", null);
@@ -27,6 +27,9 @@ namespace RCLdotnetTests
 
         [Fact]
         public void TestExitWithEntitiesOtherDomain() => RunAppRepeatedly("entities", "42");
+
+        [Fact]
+        public void TestExitWithEntitiesCleanup() => RunAppRepeatedly("entities-cleanup", null);
 
         private static void RunAppRepeatedly(string mode, string domainId)
         {
